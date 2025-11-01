@@ -1,0 +1,122 @@
+{
+  "examples": {
+    "purchase_ticket": {
+      "description": "Acheter un billet de voyage",
+      "endpoint": "POST http://localhost:8080/a2a",
+      "request": {
+        "action": "purchase_ticket",
+        "parameters": {
+          "passenger_name": "Jean Dupont",
+          "origin": "Paris",
+          "destination": "Lyon",
+          "departure_date": "2025-11-20",
+          "payment_method": "card"
+        }
+      },
+      "expected_response": {
+        "success": true,
+        "data": {
+          "result": "{\"success\": true, \"ticket\": {...}}"
+        }
+      }
+    },
+    "exchange_ticket": {
+      "description": "Échanger un billet existant",
+      "endpoint": "POST http://localhost:8080/a2a",
+      "request": {
+        "action": "exchange_ticket",
+        "parameters": {
+          "ticket_id": "TICKET_ID_HERE",
+          "new_destination": "Marseille",
+          "new_departure_date": "2025-11-25"
+        }
+      },
+      "expected_response": {
+        "success": true,
+        "data": {
+          "result": "{\"success\": true, \"ticket\": {...}, \"price_difference\": 15.0}"
+        }
+      }
+    },
+    "check_availability": {
+      "description": "Vérifier la disponibilité d'une route",
+      "endpoint": "POST http://localhost:8080/a2a",
+      "request": {
+        "action": "check_availability",
+        "parameters": {
+          "origin": "Paris",
+          "destination": "Bordeaux",
+          "departure_date": "2025-11-30"
+        }
+      },
+      "expected_response": {
+        "success": true,
+        "data": {
+          "result": "{\"available\": true, \"price\": 70.0, \"tickets_count\": 3}"
+        }
+      }
+    },
+    "list_tickets": {
+      "description": "Lister les billets disponibles",
+      "endpoint": "POST http://localhost:8080/a2a",
+      "request": {
+        "action": "list_tickets",
+        "parameters": {
+          "status": "available"
+        }
+      },
+      "expected_response": {
+        "success": true,
+        "data": {
+          "result": "{\"tickets\": [...], \"count\": 5}"
+        }
+      }
+    }
+  },
+  "kafka_events": {
+    "ticket-events": {
+      "description": "Topic pour tous les événements liés aux billets",
+      "event_types": [
+        "purchase_request",
+        "purchase_completed",
+        "exchange_request",
+        "exchange_completed"
+      ],
+      "example_event": {
+        "eventType": "purchase_request",
+        "timestamp": 1698758400000,
+        "data": {
+          "passenger_name": "Jean Dupont",
+          "origin": "Paris",
+          "destination": "Lyon",
+          "departure_date": "2025-11-20"
+        }
+      }
+    },
+    "ticket-responses": {
+      "description": "Topic pour les réponses du traitement Flink",
+      "event_types": [
+        "purchase_validated",
+        "exchange_validated"
+      ],
+      "example_event": {
+        "eventType": "purchase_validated",
+        "timestamp": 1698758400000,
+        "data": {
+          "status": "validated",
+          "ticket_id": "abc-123",
+          "validation_details": "..."
+        }
+      }
+    }
+  },
+  "routes": {
+    "available_routes": [
+      {"origin": "Paris", "destination": "Lyon", "price": 50.0},
+      {"origin": "Paris", "destination": "Marseille", "price": 80.0},
+      {"origin": "Lyon", "destination": "Marseille", "price": 45.0},
+      {"origin": "Paris", "destination": "Bordeaux", "price": 70.0},
+      {"origin": "Lyon", "destination": "Paris", "price": 50.0}
+    ]
+  }
+}
